@@ -4,13 +4,16 @@ import { PanelContent } from '../types';
 interface HudPanelProps {
   side: 'left' | 'right';
   data: PanelContent;
+  /** Only meaningful when data.type === 'timer'. */
+  isExpired?: boolean;
+  onDismiss?: () => void;
 }
 
-const HudPanel: React.FC<HudPanelProps> = ({ side, data }) => {
+const HudPanel: React.FC<HudPanelProps> = ({ side, data, isExpired, onDismiss }) => {
   if (data.type === 'empty') return null;
 
   return (
-    <div className={`absolute top-[55%] transform -translate-y-1/2 w-[42vw] max-w-none h-[70vh] z-30 flex flex-col transition-all duration-700 ease-out ${side === 'left' ? 'left-6 items-start' : 'right-6 items-end'}`}>
+    <div className={`absolute top-1/2 transform -translate-y-1/2 w-[32vw] min-w-[280px] max-w-[420px] h-[64vh] max-h-[560px] z-30 flex flex-col transition-all duration-700 ease-out ${side === 'left' ? 'left-4 md:left-6 items-start' : 'right-4 md:right-6 items-end'}`}>
       
       {/* Panel Header */}
       <div className={`flex items-center mb-4 w-full ${side === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
@@ -81,7 +84,7 @@ const HudPanel: React.FC<HudPanelProps> = ({ side, data }) => {
 
              {/* Content Type: Timer */}
              {data.type === 'timer' && (
-                <TimerDisplay targetTime={data.content} />
+                <TimerDisplay targetTime={data.content} isExpired={isExpired} onDismiss={onDismiss} />
             )}
 
             {/* Content Type: Image */}
@@ -151,9 +154,10 @@ const HudPanel: React.FC<HudPanelProps> = ({ side, data }) => {
   );
 };
 
-const TimerDisplay: React.FC<{ targetTime: string }> = ({ targetTime }) => {
+const TimerDisplay: React.FC<{ targetTime: string; isExpired?: boolean; onDismiss?: () => void }> = ({ targetTime, isExpired: expiredProp, onDismiss }) => {
     const [timeLeft, setTimeLeft] = useState<number>(0);
-    const [isExpired, setIsExpired] = useState(false);
+    const [internalExpired, setInternalExpired] = useState(false);
+    const isExpired = expiredProp ?? internalExpired;
 
     useEffect(() => {
         const target = new Date(targetTime).getTime();
@@ -164,10 +168,10 @@ const TimerDisplay: React.FC<{ targetTime: string }> = ({ targetTime }) => {
             
             if (diff <= 0) {
                 setTimeLeft(0);
-                setIsExpired(true);
+                setInternalExpired(true);
             } else {
                 setTimeLeft(diff);
-                setIsExpired(false);
+                setInternalExpired(false);
             }
         };
 
@@ -212,8 +216,17 @@ const TimerDisplay: React.FC<{ targetTime: string }> = ({ targetTime }) => {
             <div className={`mt-8 text-xl tracking-[0.5em] font-bold ${isExpired ? 'text-red-500 animate-pulse' : 'text-cyan-400'}`}>
                 {isExpired ? 'TIME EXPIRED' : 'COUNTDOWN ACTIVE'}
             </div>
+
+            {isExpired && onDismiss && (
+                <button
+                    onClick={onDismiss}
+                    className="mt-6 px-5 py-2 border border-red-500/70 text-red-300 text-xs tracking-[0.3em] rounded hover:bg-red-500/10 transition-all"
+                >
+                    ACQUITTER L'ALARME
+                </button>
+            )}
         </div>
     );
 };
 
-export default HudPanel;
+export default React.memo(HudPanel);

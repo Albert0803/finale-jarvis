@@ -11,14 +11,30 @@ export interface JarvisRingProps {
   speed?: number;
 }
 
-export type LiveConfig = {
-  model: string;
-  systemInstruction?: string;
-  voiceName?: string;
-};
+export type PanelSide = 'left' | 'right';
 
 export type PanelContent = {
   title: string;
+  // Text | Image URL | Map query | ISO date string for timer | empty
   type: 'text' | 'image' | 'map' | 'timer' | 'empty';
-  content: string; // Text, Image URL, Map Query, or ISO Date string for timer
+  content: string;
 };
+
+export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'error';
+
+/** A single line of live transcription (user speech or JARVIS reply). */
+export interface TranscriptEntry {
+  id: string;
+  role: 'user' | 'jarvis';
+  text: string;
+  /** True while the segment is still streaming in. */
+  partial: boolean;
+  timestamp: number;
+}
+
+export interface SystemMetrics {
+  uptimeLabel: string;
+  latencyLabel: string;
+  packets: number;
+  micPercent: number;
+}
